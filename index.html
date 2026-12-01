@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>8 dicas para a Bianca</title>
+<title>8 dicas para meu amor</title>
 <style>
 :root{--bg:#fff1f5;--card:#ffffff;--text:#3b1f2b;--muted:#8a6575;--accent:#e0457b;--accent2:#f7c6d9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241019;--card:#33182400;--text:#ffe9f1;--muted:#d3a3b6;--accent:#ff7aa8;--accent2:#5a2a3f;color-scheme:dark}}
@@ -27,21 +27,21 @@ button.num:not(:disabled):active{transform:scale(.95)}
 <body>
 <main>
   <h1>💝 8 dicas para você</h1>
-  <p class="sub">Escolha um número. Você pode abrir só uma dica por dia.</p>
+  <p class="sub">escolha um número, você pode abrir só uma dica por dia.</p>
   <div class="grid" id="grid"></div>
   <div id="status"></div>
   <div class="dica" id="dica"><small id="dicaNum"></small><p id="dicaTxt"></p></div>
 </main>
 <script>
 var DICAS=[
-"Este presente tem som, e você vai querer ouvir bem alto. 🎶",
-"É uma edição especial de 10 anos, e é para quem ama uma artista que brilha no palco. 💿",
-"Este presente vem de uma casa francesa e deixa os lábios com um brilho de cinema. 💋",
-"É pequeno, cabe na bolsa e você vai querer levar para todo lugar. ✨",
-"Este presente serve para organizar os dias, as ideias e os planos do próximo ano. 📅",
-"Tem folhas para rabiscar, planejar e riscar tarefas concluídas com muita satisfação. ✏️",
-"É delicado, brilha e fica pertinho do coração. 🤍",
-"Dentro dele moram duas carinhas peludas que você ama demais. 🐱🐱"
+"esse presente tem som",
+"É uma edição especial",
+"esse presente vem de uma casa francesa",
+"esse presente você vai conseguir levar pra qualquer lugar",
+"esse presente serve para organizar os dias, as ideias e os planos do próximo ano!",
+"esse presente tem folhas para rabiscar, planejar e riscar",
+"esse presente fica pertinho do coração",
+"dentro dele moram duas fofuras"
 ];
 var KEY_TIME="dicasBianca_ultimo", KEY_OPEN="dicasBianca_abertas", DAY=24*60*60*1000;
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}

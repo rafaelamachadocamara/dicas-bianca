@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>8 dicas para a Bianca</title>
+<style>
+:root{--bg:#fff1f5;--card:#ffffff;--text:#3b1f2b;--muted:#8a6575;--accent:#e0457b;--accent2:#f7c6d9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241019;--card:#33182400;--text:#ffe9f1;--muted:#d3a3b6;--accent:#ff7aa8;--accent2:#5a2a3f;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:480px;text-align:center}
+h1{font-size:28px;margin:8px 0 6px}
+p.sub{color:var(--muted);margin:0 0 24px;font-family:system-ui,sans-serif;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+button.num{aspect-ratio:1;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:26px;font-family:inherit;border-radius:16px;cursor:pointer}
+button.num.opened{background:var(--accent2);border-style:dashed}
+button.num:disabled{opacity:.45;cursor:not-allowed}
+button.num:not(:disabled):active{transform:scale(.95)}
+#status{font-family:system-ui,sans-serif;color:var(--muted);font-size:14px;margin-bottom:16px;min-height:20px}
+.dica{border:2px solid var(--accent);border-radius:16px;padding:20px;text-align:left;display:none;background:var(--bg)}
+.dica.show{display:block}
+.dica small{color:var(--accent);font-family:system-ui,sans-serif;font-weight:700;letter-spacing:.05em}
+.dica p{margin:8px 0 0;font-size:19px;line-height:1.45}
+</style>
+</head>
+<body>
+<main>
+  <h1>💝 8 dicas para você</h1>
+  <p class="sub">Escolha um número. Você pode abrir só uma dica por dia.</p>
+  <div class="grid" id="grid"></div>
+  <div id="status"></div>
+  <div class="dica" id="dica"><small id="dicaNum"></small><p id="dicaTxt"></p></div>
+</main>
+<script>
+var DICAS=[
+"Este presente tem som, e você vai querer ouvir bem alto. 🎶",
+"É uma edição especial de 10 anos, e é para quem ama uma artista que brilha no palco. 💿",
+"Este presente vem de uma casa francesa e deixa os lábios com um brilho de cinema. 💋",
+"É pequeno, cabe na bolsa e você vai querer levar para todo lugar. ✨",
+"Este presente serve para organizar os dias, as ideias e os planos do próximo ano. 📅",
+"Tem folhas para rabiscar, planejar e riscar tarefas concluídas com muita satisfação. ✏️",
+"É delicado, brilha e fica pertinho do coração. 🤍",
+"Dentro dele moram duas carinhas peludas que você ama demais. 🐱🐱"
+];
+var KEY_TIME="dicasBianca_ultimo", KEY_OPEN="dicasBianca_abertas", DAY=24*60*60*1000;
+function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var mem={};
+function opened(){try{return JSON.parse(get(KEY_OPEN)||"{}")}catch(e){return {}}}
+var grid=document.getElementById("grid"),status=document.getElementById("status"),box=document.getElementById("dica");
+function show(i){document.getElementById("dicaNum").textContent="DICA "+(i+1);document.getElementById("dicaTxt").textContent=DICAS[i];box.classList.add("show")}
+function remaining(){var t=parseInt(get(KEY_TIME)||"0",10);return Math.max(0,t+DAY-Date.now())}
+function fmt(ms){var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h+"h "+(m<10?"0":"")+m+"min"}
+function render(){
+  var op=opened(),rem=remaining();
+  grid.innerHTML="";
+  DICAS.forEach(function(_,i){
+    var b=document.createElement("button");b.className="num"+(op[i]?" opened":"");b.textContent=i+1;
+    b.onclick=function(){
+      if(op[i]){show(i);return}
+      if(remaining()>0)return;
+      op[i]=1;set(KEY_OPEN,JSON.stringify(op));set(KEY_TIME,String(Date.now()));show(i);render();
+    };
+    b.disabled=!op[i]&&rem>0;
+    grid.appendChild(b);
+  });
+  var left=DICAS.length-Object.keys(op).length;
+  status.textContent=left===0?"Você abriu todas as dicas! 🎁":rem>0?"Próxima dica em "+fmt(rem)+" ⏳":"Escolha um número para abrir sua dica de hoje ✨";
+}
+render();setInterval(render,30000);
+</script>
+</body>
+</html>

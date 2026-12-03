@@ -27,7 +27,7 @@ button.num:not(:disabled):active{transform:scale(.95)}
 <body>
 <main>
   <h1>💝 8 dicas para você</h1>
-  <p class="sub">escolha um número, você pode abrir só uma dica por dia.</p>
+  <p class="sub">escolha um número, você pode abrir até 3 dicas por dia.</p>
   <div class="grid" id="grid"></div>
   <div id="status"></div>
   <div class="dica" id="dica"><small id="dicaNum"></small><p id="dicaTxt"></p></div>
@@ -43,30 +43,45 @@ var DICAS=[
 "esse presente fica pertinho do coração",
 "dentro dele moram dois bebess"
 ];
-var KEY_TIME="dicasBianca_ultimo", KEY_OPEN="dicasBianca_abertas", DAY=24*60*60*1000;
+var LIMITE=3;
+var KEY_TIME="dicasBianca_ultimo", KEY_LOG="dicasBianca_log", KEY_OPEN="dicasBianca_abertas";
 function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-var mem={};
 function opened(){try{return JSON.parse(get(KEY_OPEN)||"{}")}catch(e){return {}}}
+
+function getLog(){
+  var raw=get(KEY_LOG);
+  if(raw!==null){try{return JSON.parse(raw)}catch(e){return []}}
+  var t=parseInt(get(KEY_TIME)||"0",10);
+  return t?[t]:[];
+}
+function inicioHoje(){var d=new Date();d.setHours(0,0,0,0);return d.getTime()}
+function abertasHoje(){var ini=inicioHoje();return getLog().filter(function(t){return t>=ini}).length}
+function ateMeiaNoite(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()-Date.now()}
+function fmt(ms){var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h+"h "+(m<10?"0":"")+m+"min"}
+
 var grid=document.getElementById("grid"),status=document.getElementById("status"),box=document.getElementById("dica");
 function show(i){document.getElementById("dicaNum").textContent="DICA "+(i+1);document.getElementById("dicaTxt").textContent=DICAS[i];box.classList.add("show")}
-function remaining(){var t=parseInt(get(KEY_TIME)||"0",10);return Math.max(0,t+DAY-Date.now())}
-function fmt(ms){var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h+"h "+(m<10?"0":"")+m+"min"}
+
 function render(){
-  var op=opened(),rem=remaining();
+  var op=opened(),usadas=abertasHoje(),bloqueado=usadas>=LIMITE;
   grid.innerHTML="";
   DICAS.forEach(function(_,i){
     var b=document.createElement("button");b.className="num"+(op[i]?" opened":"");b.textContent=i+1;
     b.onclick=function(){
       if(op[i]){show(i);return}
-      if(remaining()>0)return;
-      op[i]=1;set(KEY_OPEN,JSON.stringify(op));set(KEY_TIME,String(Date.now()));show(i);render();
+      if(abertasHoje()>=LIMITE)return;
+      op[i]=1;set(KEY_OPEN,JSON.stringify(op));
+      var l=getLog();l.push(Date.now());set(KEY_LOG,JSON.stringify(l));
+      show(i);render();
     };
-    b.disabled=!op[i]&&rem>0;
+    b.disabled=!op[i]&&bloqueado;
     grid.appendChild(b);
   });
-  var left=DICAS.length-Object.keys(op).length;
-  status.textContent=left===0?"Você abriu todas as dicas! 🎁":rem>0?"Próxima dica em "+fmt(rem)+" ⏳":"Escolha um número para abrir sua dica de hoje ✨";
+  var restantes=DICAS.length-Object.keys(op).length;
+  if(restantes===0){status.textContent="você abriu todas as dicas! 🎁"}
+  else if(bloqueado){status.textContent="você já abriu as "+LIMITE+" dicas de hoje. próximas em "+fmt(ateMeiaNoite())+" ⏳"}
+  else{status.textContent="você ainda pode abrir "+(LIMITE-usadas)+(LIMITE-usadas===1?" dica":" dicas")+" hoje ✨"}
 }
 render();setInterval(render,30000);
 </script>

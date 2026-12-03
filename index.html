@@ -60,7 +60,7 @@ function abertasHoje(){var ini=inicioHoje();return getLog().filter(function(t){r
 function ateMeiaNoite(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime()-Date.now()}
 function fmt(ms){var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h+"h "+(m<10?"0":"")+m+"min"}
 
-var grid=document.getElementById("grid"),status=document.getElementById("status"),box=document.getElementById("dica");
+var grid=document.getElementById("grid"),statusEl=document.getElementById("status"),box=document.getElementById("dica");
 function show(i){document.getElementById("dicaNum").textContent="DICA "+(i+1);document.getElementById("dicaTxt").textContent=DICAS[i];box.classList.add("show")}
 
 function render(){
@@ -79,9 +79,9 @@ function render(){
     grid.appendChild(b);
   });
   var restantes=DICAS.length-Object.keys(op).length;
-  if(restantes===0){status.textContent="você abriu todas as dicas! 🎁"}
-  else if(bloqueado){status.textContent="você já abriu as "+LIMITE+" dicas de hoje. próximas em "+fmt(ateMeiaNoite())+" ⏳"}
-  else{status.textContent="você ainda pode abrir "+(LIMITE-usadas)+(LIMITE-usadas===1?" dica":" dicas")+" hoje ✨"}
+  if(restantes===0){statusEl.textContent="você abriu todas as dicas! 🎁"}
+  else if(bloqueado){statusEl.textContent="você já abriu as "+LIMITE+" dicas de hoje. próximas em "+fmt(ateMeiaNoite())+" ⏳"}
+  else{statusEl.textContent="você ainda pode abrir "+(LIMITE-usadas)+(LIMITE-usadas===1?" dica":" dicas")+" hoje ✨"}
 }
 render();setInterval(render,30000);
 </script>
